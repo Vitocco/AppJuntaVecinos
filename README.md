@@ -31,17 +31,52 @@ MS-RESERVA, MS-FINANZA y MS-GATEWAY.
 
 ## Pruebas unitarias
 
-JUnit + MockK · **73 pruebas** · cobertura **89,2 %** de líneas (Kover) en ViewModel y Repository.
+**78 pruebas** con JUnit 4 + MockK + `kotlinx-coroutines-test`, todas pasan. Cobertura medida con **Kover**
+sobre los ViewModel y los Repository (la lógica de la app; las pantallas Compose no se miden):
 
-Desde la raíz del repositorio:
+| Líneas | Instrucciones | Métodos | Ramas |
+|--------|---------------|---------|-------|
+| **89,7 %** | 87,9 % | 80,7 % | 64,7 % |
+
+**Cómo correrlas** (desde la raíz del repositorio):
 
 ```bash
 ./gradlew testDebugUnitTest koverHtmlReportDebug
 ```
 
-Reporte: `app/build/reports/kover/htmlDebug/index.html`
+- Resultados: `app/build/reports/tests/testDebugUnitTest/index.html`
+- Cobertura: `app/build/reports/kover/htmlDebug/index.html`
+
+> En Windows usar `.\gradlew`. Si falla con *"jlink executable ... does not exist"*, usar el JDK de
+> Android Studio: `$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"`.
 
 ![Cobertura](docs/cobertura.png)
+
+Todas siguen el mismo esquema **Preparar / Ejecutar / Verificar**: el repositorio o la API se reemplazan
+por un *mock* de MockK, así las pruebas no necesitan el backend ni un emulador.
+
+| Archivo de prueba | Qué prueba |
+|-------------------|------------|
+| `LoginViewModelTest` | Login correcto entrega el rol; clave incorrecta; campos vacíos o inválidos no llaman al repositorio |
+| `RegistroViewModelTest` | Registro válido; email repetido (409) bajo el campo correo; contraseñas distintas; campos obligatorios |
+| `RecuperarViewModelTest` | Recuperar contraseña con éxito; error del backend; validación que no llama al repositorio |
+| `PerfilViewModelTest` | Guardar perfil (teléfono con +56); error del backend; datos inválidos |
+| `VecinoInicioViewModelTest` | Resumen y próximas reservas; feriados futuros (máx. 5); sin conexión |
+| `SolicitarArriendoViewModelTest` | Reserva válida; choque de horario (409); horas y campos inválidos |
+| `MisReservasViewModelTest` | Orden de reservas; cancelar; pagar con Webpay; error al cargar |
+| `PagoWebpayViewModelTest` | URL inicial; "Intentar de nuevo" pide otra transacción; error al reintentar |
+| `FinanzasViewModelTest` | Movimientos del más nuevo al más viejo; error en informes |
+| `DirectivaViewModelsTest` | Inicio de la Directiva (pendientes, aprobar y recargar) y Solicitudes |
+| `SedesViewModelsTest` | Calendario de ocupación, detalle de sede y detalle de informe |
+| `TesoreroViewModelsTest` | Inicio del tesorero, Movimientos (anular), Pagos e Informes |
+| `RegistrarMovimientoViewModelTest` | Gasto con foto comprimida; monto 0; sin categoría; error del servidor |
+| `RegistrarPagoViewModelTest` | Pago válido con foto; campos faltantes; error del servidor |
+| `NuevoInformeViewModelTest` | Informe válido; título corto y fechas al revés; error del servidor |
+| `AuthRepositoryTest` | Login guarda la sesión; sin red no la guarda; recuperar contraseña (éxito y error 400) |
+| `ReservaRepositoryTest` / `SedeRepositoryTest` | Guardan en Room y, con la API caída, devuelven la caché |
+| `FinanzasRepositoryTest` / `PagoRepositoryTest` / `InformeRepositoryTest` | Llamadas a la API, envío de fotos (multipart) y errores |
+| `UsuarioRepositoryTest` | Editar perfil actualiza el nombre de la sesión (y no la toca si falla) |
+| `FeriadoRepositoryTest` | Feriados de la API externa Nager.Date; sin internet |
 
 ## Usuarios de prueba
 
@@ -72,6 +107,7 @@ Victor Cortez y Catalina Correa · DSY1105 · grupo 10
 
 **Vecino**
 - Registro e inicio de sesión
+- Recuperar la contraseña con el correo y la fecha de nacimiento
 - Inicio con saldo de la junta y próximos feriados (API Nager.Date)
 - Solicitar arriendo de una sede (fecha, horario, motivo y asistentes)
 - Ver sus reservas, cancelarlas y pagarlas con Webpay o ver los datos de transferencia
@@ -115,6 +151,7 @@ Roles: **Todos** = cualquier usuario con sesión · **D** = Directiva · **T** =
 |--------|------|-----|----------|
 | POST | `/api/auth/login` | Público | Iniciar sesión (devuelve el token JWT) |
 | POST | `/api/auth/register` | Público | Registrarse como vecino |
+| POST | `/api/auth/recuperar` | Público | Recuperar contraseña (correo + fecha de nacimiento + nueva clave) |
 | GET | `/api/usuarios/me` | Todos | Ver mi perfil |
 | PUT | `/api/usuarios/me` | Todos | Editar mi perfil |
 | GET | `/api/sedes` | Todos | Listar sedes con fotos y precio |
