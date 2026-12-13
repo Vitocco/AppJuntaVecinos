@@ -125,7 +125,9 @@ Victor Cortez y Catalina Correa · DSY1105 · grupo 10
 - Registrar pagos manuales de arriendos (transferencia o efectivo) y ver todos los pagos
 - Crear informes de rendición (borrador o publicado)
 
-## Arquitectura
+## Arquitectura y POO
+
+### Sistema
 
 ```
                          ┌───────────────────────────────┐
@@ -140,6 +142,64 @@ App Android ─(Retrofit)─►│                               │
 
 App Android ─(Retrofit separado, sin token)─► API externa Nager.Date
 ```
+
+### MVVM en la app
+
+- **View** (`ui/screens`): pantallas Compose que solo dibujan el estado y avisan las acciones del usuario.
+- **ViewModel** (`ui/viewmodel`): guarda el estado en `StateFlow`, valida los formularios y llama a los repositorios.
+- **Repository** (`data/repository`): única puerta a los datos; usa Retrofit (`ApiService`) y la caché de Room.
+- **Model** (`data/remote/dto`, `data/model`): data classes con los datos del backend y de los formularios.
+
+### Herencia y polimorfismo
+
+`GestionReservasViewModel` es una **clase abstracta** con la lógica común para aprobar o rechazar
+solicitudes y una función abstracta `cargar()`. Dos pantallas de la Directiva la **heredan** y cada
+una implementa `cargar()` a su manera (**override**):
+
+```kotlin
+abstract class GestionReservasViewModel(...) : AndroidViewModel(application) {
+    abstract fun cargar()
+    fun confirmarDecision(observacion: String) { ...; cargar() }   // llama a la versión de la hija
+}
+
+class DirectivaInicioViewModel(...) : GestionReservasViewModel(...) {
+    override fun cargar() { /* pendientes, aprobadas del mes y próximas */ }
+}
+
+class SolicitudesViewModel(...) : GestionReservasViewModel(...) {
+    override fun cargar() { /* solo las solicitudes pendientes */ }
+}
+```
+
+`confirmarDecision()` está escrita una sola vez en la clase padre, pero al terminar llama a `cargar()`
+y se ejecuta la versión de la hija que corresponda (**polimorfismo**).
+
+### Clases selladas con `when`
+
+- `sealed interface EstadoUi` (`Cargando`, `Listo`, `Error`) es el estado de cada pantalla que carga datos.
+- `sealed class Resultado` (`Exito`, `Error`) es lo que devuelve cada función de los repositorios.
+
+Como son selladas, el `when` obliga a cubrir todos los casos y no necesita `else`:
+
+```kotlin
+fun <T> Resultado<T>.aEstadoUi(): EstadoUi<T> = when (this) {
+    is Resultado.Exito -> EstadoUi.Listo(datos, desdeCache)
+    is Resultado.Error -> EstadoUi.Error(mensaje)
+}
+```
+
+### Manejo de excepciones
+
+Todas las llamadas al backend pasan por `llamarApi` (`data/remote/Resultado.kt`), que captura los errores
+con `try/catch` y los convierte en `Resultado.Error`, así la app nunca se cae por un error de red:
+
+| Excepción | Cuándo pasa | Qué muestra la app |
+|-----------|-------------|--------------------|
+| `HttpException` | El backend responde 4xx/5xx | El `mensaje` del JSON de error (ej: "Email o contraseña incorrectos") |
+| `IOException` | Backend apagado, sin internet o timeout | "No se pudo conectar con el servidor" |
+| `JsonParseException` | La respuesta no tiene el formato esperado | "La respuesta del servidor no tiene el formato esperado" |
+
+`CancellationException` se vuelve a lanzar: si el usuario sale de la pantalla, la corrutina se cancela y eso no es un error.
 
 ## Endpoints utilizados
 
