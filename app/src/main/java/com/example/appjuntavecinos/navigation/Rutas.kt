@@ -8,13 +8,14 @@ package com.example.appjuntavecinos.navigation
 object Rutas {
     const val LOGIN = "login"
     const val REGISTRO = "registro"
+    const val RECUPERAR = "recuperar"
 
     const val VECINO = "vecino"
     const val DIRECTIVA = "directiva"
     const val TESORERO = "tesorero"
 
     // Rutas a las que se puede entrar SIN sesión
-    val publicas = setOf(LOGIN, REGISTRO)
+    val publicas = setOf(LOGIN, REGISTRO, RECUPERAR)
 
     /** Destino después del login, según el rol que devolvió el backend. */
     fun inicioDe(rol: String): String = when (rol) {

@@ -23,6 +23,18 @@ data class RegisterRequest(
     val recibirAvisos: Boolean
 )
 
+// POST api/auth/recuperar  (la fecha de nacimiento confirma que la cuenta es suya)
+data class RecuperarRequest(
+    val email: String,
+    val fechaNacimiento: String, // "1990-04-12"
+    val nuevaPassword: String
+)
+
+// Respuesta simple con un texto: {"mensaje": "Contraseña actualizada correctamente"}
+data class MensajeResponse(
+    val mensaje: String
+)
+
 // Respuesta de login y de register
 data class AuthResponse(
     val token: String,

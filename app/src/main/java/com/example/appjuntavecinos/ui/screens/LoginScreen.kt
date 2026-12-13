@@ -57,6 +57,8 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
     onLoginClick: (String) -> Unit = {},
     onRegisterClick: () -> Unit = {},
+    onRecuperarClick: () -> Unit = {},
+    aviso: String? = null,
     viewModel: LoginViewModel = viewModel()
 ) {
     val formulario by viewModel.formulario.collectAsState()
@@ -106,6 +108,9 @@ fun LoginScreen(
                 derecha = {
                     MensajeExito(visible = rolExito != null, texto = "¡Inicio de sesión exitoso!")
                     if (rolExito != null) Spacer(Modifier.height(16.dp))
+                    // Aviso al volver de otra pantalla (ej: "¡Contraseña actualizada!")
+                    MensajeExito(visible = aviso != null && rolExito == null, texto = aviso ?: "")
+                    if (aviso != null && rolExito == null) Spacer(Modifier.height(16.dp))
 
                     CampoTexto(
                         etiqueta = "Correo electrónico",
@@ -126,7 +131,12 @@ fun LoginScreen(
                         esPassword = true,
                         error = errores.password
                     )
-                    Spacer(Modifier.height(16.dp))
+                    TextButton(
+                        onClick = onRecuperarClick,
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text("¿Olvidaste tu contraseña?", style = MaterialTheme.typography.bodyMedium, color = Terracota)
+                    }
                     // Error del backend (credenciales) o "No se pudo conectar con el servidor"
                     MensajeError(mensajeError, modifier = Modifier.padding(bottom = 8.dp))
                     Spacer(Modifier.height(8.dp))
