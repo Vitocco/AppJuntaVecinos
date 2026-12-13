@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.zaror.auth.client.UsuarioClient;
 import com.zaror.auth.dto.AuthResponse;
 import com.zaror.auth.dto.LoginRequest;
+import com.zaror.auth.dto.RecuperarRequest;
 import com.zaror.auth.dto.RegisterRequest;
 import com.zaror.auth.dto.UsuarioDto;
 import com.zaror.auth.model.Credencial;
@@ -66,6 +67,19 @@ public class AuthService {
 
         String nombre = usuarioClient.obtener(credencial.getId()).nombre();
         return respuesta(credencial, nombre);
+    }
+
+    @Transactional
+    public void recuperar(RecuperarRequest req) {
+        // Mismo mensaje si no existe el email o si la fecha no coincide (no revela cuál de los dos)
+        Credencial credencial = credencialRepository.findByEmail(req.email().trim().toLowerCase())
+                .filter(Credencial::isActivo)
+                .filter(c -> req.fechaNacimiento().equals(usuarioClient.obtener(c.getId()).fechaNacimiento()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Los datos no coinciden con una cuenta registrada"));
+
+        credencial.setPasswordHash(passwordEncoder.encode(req.nuevaPassword()));
+        credencialRepository.save(credencial);
     }
 
     private AuthResponse respuesta(Credencial credencial, String nombre) {
