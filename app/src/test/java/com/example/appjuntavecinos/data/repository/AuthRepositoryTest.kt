@@ -1,10 +1,13 @@
 package com.example.appjuntavecinos.data.repository
 
 import com.example.appjuntavecinos.apoyo.Datos
+import com.example.appjuntavecinos.apoyo.errorHttp
 import com.example.appjuntavecinos.data.remote.ApiService
 import com.example.appjuntavecinos.data.remote.MENSAJE_SIN_CONEXION
 import com.example.appjuntavecinos.data.remote.Resultado
 import com.example.appjuntavecinos.data.remote.dto.LoginRequest
+import com.example.appjuntavecinos.data.remote.dto.MensajeResponse
+import com.example.appjuntavecinos.data.remote.dto.RecuperarRequest
 import com.example.appjuntavecinos.data.session.Sesion
 import com.example.appjuntavecinos.data.session.SesionManager
 import io.mockk.coEvery
@@ -66,5 +69,33 @@ class AuthRepositoryTest {
         assertEquals(MENSAJE_SIN_CONEXION, r.mensaje)
         assertTrue(r.sinConexion)
         coVerify(exactly = 0) { SesionManager.guardar(any()) }
+    }
+
+    @Test
+    fun `recuperar con datos que no coinciden devuelve el error 400 y no guarda sesion`() = runTest {
+        // Preparar
+        coEvery { api.recuperar(RecuperarRequest("camila@zaror.cl", "1995-11-02", "abcd")) } throws
+            errorHttp(400, "Los datos no coinciden con una cuenta registrada")
+
+        // Ejecutar
+        val r = repositorio.recuperar(RecuperarRequest("  camila@zaror.cl ", "1995-11-02", "abcd"))
+
+        // Verificar
+        r as Resultado.Error
+        assertEquals("Los datos no coinciden con una cuenta registrada", r.mensaje)
+        assertEquals(400, r.codigo)
+        coVerify(exactly = 0) { SesionManager.guardar(any()) }
+    }
+
+    @Test
+    fun `recuperar con exito devuelve el mensaje del backend`() = runTest {
+        // Preparar
+        coEvery { api.recuperar(any()) } returns MensajeResponse("Contraseña actualizada correctamente")
+
+        // Ejecutar
+        val r = repositorio.recuperar(RecuperarRequest("camila@zaror.cl", "1995-11-02", "abcd"))
+
+        // Verificar
+        assertEquals("Contraseña actualizada correctamente", (r as Resultado.Exito).datos.mensaje)
     }
 }
