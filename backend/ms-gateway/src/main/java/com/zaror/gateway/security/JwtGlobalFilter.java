@@ -61,7 +61,8 @@ public class JwtGlobalFilter implements GlobalFilter, Ordered {
 
     private boolean esPublica(HttpMethod method, String path) {
         if (HttpMethod.POST.equals(method)
-                && (path.equals("/api/auth/login") || path.equals("/api/auth/register"))) {
+                && (path.equals("/api/auth/login") || path.equals("/api/auth/register")
+                    || path.equals("/api/auth/recuperar"))) {
             return true;
         }
         // Webpay redirige al navegador aquí (GET o POST), sin token

@@ -28,8 +28,8 @@ public class SecurityConfig {
                 // Sin sesiones: cada petición se valida por sí sola
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // ms-auth solo expone login y registro, ambos públicos
-                        .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll()
+                        // ms-auth solo expone login, registro y recuperar contraseña, todos públicos
+                        .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/recuperar").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex

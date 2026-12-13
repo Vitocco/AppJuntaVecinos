@@ -8,10 +8,12 @@ import com.example.appjuntavecinos.data.remote.dto.CrearInformeRequest
 import com.example.appjuntavecinos.data.remote.dto.CrearReservaRequest
 import com.example.appjuntavecinos.data.remote.dto.InformeDto
 import com.example.appjuntavecinos.data.remote.dto.LoginRequest
+import com.example.appjuntavecinos.data.remote.dto.MensajeResponse
 import com.example.appjuntavecinos.data.remote.dto.MovimientoDto
 import com.example.appjuntavecinos.data.remote.dto.MovimientoRequest
 import com.example.appjuntavecinos.data.remote.dto.OcupacionDto
 import com.example.appjuntavecinos.data.remote.dto.PagoDto
+import com.example.appjuntavecinos.data.remote.dto.RecuperarRequest
 import com.example.appjuntavecinos.data.remote.dto.RegisterRequest
 import com.example.appjuntavecinos.data.remote.dto.ReservaDto
 import com.example.appjuntavecinos.data.remote.dto.ResumenDto
@@ -45,6 +47,9 @@ interface ApiService {
 
     @POST("api/auth/register")
     suspend fun registrar(@Body datos: RegisterRequest): AuthResponse
+
+    @POST("api/auth/recuperar")
+    suspend fun recuperar(@Body datos: RecuperarRequest): MensajeResponse
 
     // -------------------------------- USUARIOS --------------------------------
     @GET("api/usuarios/me")

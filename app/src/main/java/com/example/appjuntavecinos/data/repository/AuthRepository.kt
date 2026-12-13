@@ -4,6 +4,8 @@ import com.example.appjuntavecinos.data.remote.ApiService
 import com.example.appjuntavecinos.data.remote.Resultado
 import com.example.appjuntavecinos.data.remote.dto.AuthResponse
 import com.example.appjuntavecinos.data.remote.dto.LoginRequest
+import com.example.appjuntavecinos.data.remote.dto.MensajeResponse
+import com.example.appjuntavecinos.data.remote.dto.RecuperarRequest
 import com.example.appjuntavecinos.data.remote.dto.RegisterRequest
 import com.example.appjuntavecinos.data.remote.llamarApi
 import com.example.appjuntavecinos.data.session.Sesion
@@ -23,6 +25,10 @@ class AuthRepository(private val api: ApiService) {
         if (resultado is Resultado.Exito) guardarSesion(resultado.datos)
         return resultado
     }
+
+    // Cambia la contraseña si el email y la fecha de nacimiento coinciden. NO inicia sesión.
+    suspend fun recuperar(datos: RecuperarRequest): Resultado<MensajeResponse> =
+        llamarApi { api.recuperar(datos.copy(email = datos.email.trim())) }
 
     suspend fun cerrarSesion() = SesionManager.cerrar()
 

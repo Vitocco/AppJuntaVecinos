@@ -14,6 +14,7 @@ import com.example.appjuntavecinos.ui.components.EstadoCarga
 import com.example.appjuntavecinos.ui.components.FondoZaror
 import com.example.appjuntavecinos.ui.components.PedirPermisoRedLocal
 import com.example.appjuntavecinos.ui.screens.LoginScreen
+import com.example.appjuntavecinos.ui.screens.RecuperarScreen
 import com.example.appjuntavecinos.ui.screens.RegistroScreen
 
 /**
@@ -49,10 +50,25 @@ fun AppNavigation() {
 
     NavHost(navController = navController, startDestination = inicio) {
 
-        composable(Rutas.LOGIN) {
+        composable(Rutas.LOGIN) { entrada ->
+            // Aviso que deja otra pantalla al volver (ej: "Contraseña actualizada")
+            val aviso by entrada.savedStateHandle.getStateFlow<String?>(AVISO_LOGIN, null).collectAsState()
             LoginScreen(
+                aviso = aviso,
                 onLoginClick = { rol -> navController.irLimpiando(Rutas.inicioDe(rol)) },
-                onRegisterClick = { navController.navigate(Rutas.REGISTRO) }
+                onRegisterClick = { navController.navigate(Rutas.REGISTRO) },
+                onRecuperarClick = { navController.navigate(Rutas.RECUPERAR) }
+            )
+        }
+
+        composable(Rutas.RECUPERAR) {
+            RecuperarScreen(
+                onVolver = { navController.popBackStack() },
+                // vuelve al login con el mensaje de éxito
+                onRecuperado = { mensaje ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(AVISO_LOGIN, mensaje)
+                    navController.popBackStack()
+                }
             )
         }
 
@@ -70,6 +86,9 @@ fun AppNavigation() {
         composable(Rutas.TESORERO) { SoloParaRol(Rutas.TESORERO, sesion?.rol, navController) { TesoreroNavegacion() } }
     }
 }
+
+// Clave para pasarle un mensaje de éxito al login al volver de otra pantalla
+private const val AVISO_LOGIN = "aviso_login"
 
 /**
  * Guardia: muestra [contenido] solo si el rol de la sesión corresponde a [ruta].
