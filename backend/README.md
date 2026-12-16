@@ -60,6 +60,7 @@ Rutas públicas (sin token): `POST /api/auth/login`, `POST /api/auth/register`, 
 
 - **Docker Desktop** (para MySQL o para levantar todo).
 - Para correr desde el IDE: **JDK 21 o superior** y **VS Code** con *Extension Pack for Java* + *Spring Boot Extension Pack* (o IntelliJ).
+- Git Bash (Windows) para el script de pruebas. Postman (opcional).
 
 ---
 
@@ -211,7 +212,7 @@ informe publicado **"Rendición octubre"**: ingresos $500.300 − gastos $123.50
 | GET | `/api/informes/{id}` | Autenticado | Informe + totales calculados |
 | POST | `/api/informes` | TESORERO | Crear informe |
 
-Los cuerpos y respuestas de ejemplo de cada endpoint están en [docs/API.md](docs/API.md).
+Los cuerpos y respuestas de ejemplo de cada endpoint están en [docs/API.md](docs/API.md) y en la colección de Postman.
 
 **Formato de error** (400, 401, 403, 404, 409):
 ```json
@@ -275,6 +276,20 @@ Recargar la página de retorno no confirma el pago dos veces.
 
 ## 8. Pruebas
 
+### Script automático (Git Bash)
+```bash
+bash scripts/prueba-completa.sh          # ~56 pruebas vía gateway; sirve con Docker o con el IDE
+bash scripts/prueba-completa.sh --ide    # + pruebas llamando directo a los ms (solo con la Opción B)
+```
+Cubre todos los endpoints, roles (403), reglas de negocio (409/400) y seguridad JWT: sin token, token vencido,
+firmado con otro secreto, rol alterado, `alg: none` y bloqueo de `/interno`. Termina con `RESULTADO: N OK, 0 FAIL`.
+Deja algunos registros de prueba (reserva cancelada, movimiento anulado, un usuario y un informe).
+
+### Postman
+Importa [postman/Junta-Zaror.postman_collection.json](postman/Junta-Zaror.postman_collection.json).
+Ejecuta primero la carpeta **"0. Login"**: guarda `tokenVecino`, `tokenVecino2`, `tokenDirectiva` y `tokenTesorero`.
+En los multipart elige un JPG/PNG en el campo `archivo`.
+
 ### Swagger (solo Opción B, directo a cada ms)
 `http://localhost:8081/swagger-ui.html` (y 8082, 8083, 8084).
 
@@ -302,6 +317,8 @@ appzaror/
 ├── .env.example                # plantilla de variables (el .env real no se sube)
 ├── docker/mysql-init/          # script que crea db_auth, db_usuario, db_reserva, db_finanza
 ├── docs/API.md                 # referencia de endpoints con cuerpos y respuestas
+├── postman/                    # colección de Postman
+├── scripts/prueba-completa.sh  # pruebas automáticas
 ├── .vscode/launch.json         # correr los ms desde VS Code con el .env
 └── ms-eureka | ms-gateway | ms-auth | ms-usuario | ms-reserva | ms-finanza
     ├── Dockerfile              # multi-stage: maven:3.9-eclipse-temurin-21 -> eclipse-temurin:21-jre
