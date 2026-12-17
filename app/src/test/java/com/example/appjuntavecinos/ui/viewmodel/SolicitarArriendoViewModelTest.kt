@@ -48,7 +48,7 @@ class SolicitarArriendoViewModelTest {
         actualizarPersonas("20")
     }
 
-    private val mesesOfrecidos get() = (1..21).map { YearMonth.from(Datos.hoy.plusDays(it.toLong())) }.distinct().size
+    private val mesesOfrecidos get() = (3..23).map { YearMonth.from(Datos.hoy.plusDays(it.toLong())) }.distinct().size
 
     @Test
     fun `reserva valida se envia al backend`() = runTest {

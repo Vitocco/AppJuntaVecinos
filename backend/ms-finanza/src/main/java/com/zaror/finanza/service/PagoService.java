@@ -56,6 +56,10 @@ public class PagoService {
         }
         comprobanteService.validar(archivo);
         ReservaDto reserva = validarReservaPagable(req.reservaId());
+        // Se paga el arriendo completo: el monto debe ser el precio de la reserva
+        if (req.monto() != reserva.precio()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El monto debe ser igual al precio de la reserva");
+        }
 
         // 1) Ingreso "Arriendo sede"  2) Pago PAGADO  3) Comprobante  4) Reserva pagada en ms-reserva
         MovimientoFinanciero mov = movimientoService.crearIngresoArriendo(reserva, req.monto(), req.fechaPago(), tesoreroId);

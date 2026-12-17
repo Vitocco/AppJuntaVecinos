@@ -258,8 +258,14 @@ class RegistrarPagoViewModel @JvmOverloads constructor(
     private fun validar(): Boolean {
         val d = _form.value
         val monto = d.monto.toLongOrNull()
+        val precio = (_reserva.value as? EstadoUi.Listo)?.datos?.precio
         val e = PagoErrores(
-            monto = if (monto == null || monto <= 0) "El monto debe ser mayor a \$0" else null,
+            monto = when {
+                monto == null || monto <= 0 -> "El monto debe ser mayor a \$0"
+                // Igual que el backend: se paga el arriendo completo
+                precio != null && monto != precio -> "El monto debe ser igual al precio de la reserva"
+                else -> null
+            },
             fecha = if (d.fecha.isAfter(Fechas.hoy())) "La fecha no puede ser futura" else null,
             referencia = when {
                 d.referencia.isBlank() -> "Ingresa el N° de transferencia o de recibo"

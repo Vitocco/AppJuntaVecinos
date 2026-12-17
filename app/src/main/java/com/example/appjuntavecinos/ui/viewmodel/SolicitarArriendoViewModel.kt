@@ -44,8 +44,8 @@ class SolicitarArriendoViewModel @JvmOverloads constructor(
         ReservaRepository(RetrofitClient.api, AppDatabase.getInstance(application).reservaCacheDao())
 ) : AndroidViewModel(application) {
 
-    // Días que se ofrecen: desde mañana, 3 semanas
-    val dias: List<LocalDate> = (1..21).map { Fechas.hoy().plusDays(it.toLong()) }
+    // Días que se ofrecen: mínimo 3 días de anticipación (Art. 2 del reglamento), 3 semanas
+    val dias: List<LocalDate> = (3..23).map { Fechas.hoy().plusDays(it.toLong()) }
 
     private val _sedes = MutableStateFlow<EstadoUi<List<SedeDto>>>(EstadoUi.Cargando)
     val sedes: StateFlow<EstadoUi<List<SedeDto>>> = _sedes.asStateFlow()

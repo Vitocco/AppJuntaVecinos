@@ -50,8 +50,9 @@ public class ReservaService {
         if (!sede.isActiva()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La sede no está disponible");
         }
-        if (req.fecha().isBefore(LocalDate.now())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha no puede ser anterior a hoy");
+        // Art. 2 del reglamento: al menos 3 días de anticipación (también descarta fechas pasadas)
+        if (req.fecha().isBefore(LocalDate.now().plusDays(3))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Las reservas se solicitan con al menos 3 días de anticipación");
         }
         if (!req.horaFin().isAfter(req.horaInicio())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La hora de término debe ser posterior a la de inicio");
@@ -104,6 +105,10 @@ public class ReservaService {
         Reserva r = buscar(id);
         if (r.getEstado() != EstadoReserva.PENDIENTE) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se pueden aprobar o rechazar reservas pendientes");
+        }
+        // No se aprueba una reserva cuya fecha ya pasó
+        if (req.estado() == EstadoReserva.APROBADA && r.getFecha().isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se puede aprobar una reserva con fecha pasada");
         }
         // Al aprobar se vuelve a revisar el tope: otra pudo aprobarse mientras tanto
         if (req.estado() == EstadoReserva.APROBADA
