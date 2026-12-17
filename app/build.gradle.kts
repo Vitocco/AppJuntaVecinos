@@ -56,7 +56,7 @@ android {
     }
     buildFeatures {
         compose = true
-        // Genera BuildConfig.DEBUG: lo usamos para activar el log de red SOLO en debug
+        // Genera BuildConfig.DEBUG: PagoWebpayScreen lo usa para bloquear capturas SOLO en release
         buildConfig = true
     }
 }
@@ -97,8 +97,6 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     // OkHttp: el cliente HTTP real; el interceptor agrega el token a cada petición
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    // Muestra en Logcat las peticiones (solo en debug y sin imprimir el token)
-    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
     // DataStore: guarda la sesión (token, nombre, rol) aunque se cierre la app
     implementation("androidx.datastore:datastore-preferences:1.1.1")

@@ -23,14 +23,6 @@ fun esHorizontal(): Boolean =
     LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
 @Composable
-fun SegunOrientacion(
-    vertical: @Composable () -> Unit,
-    horizontal: @Composable () -> Unit
-) {
-    if (esHorizontal()) horizontal() else vertical()
-}
-
-@Composable
 fun DosColumnas(
     izquierda: @Composable ColumnScope.() -> Unit,
     derecha: @Composable ColumnScope.() -> Unit,

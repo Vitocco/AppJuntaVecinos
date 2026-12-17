@@ -12,7 +12,4 @@ object Moneda {
     // Con signo, para ingresos y gastos: "+ $ 105.000" / "− $ 48.700"
     fun ingreso(monto: Long): String = "+ " + pesos(monto)
     fun gasto(monto: Long): String = "− " + pesos(monto)
-
-    // 412300 -> "412.300" (sin el signo $, para el campo de monto grande)
-    fun sinSigno(monto: Long): String = "%,d".format(chile, monto)
 }

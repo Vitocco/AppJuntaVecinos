@@ -3,21 +3,18 @@ package com.example.appjuntavecinos.util
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
 /**
  * Fechas y horas. El backend usa texto: fechas "yyyy-MM-dd" y horas "HH:mm".
- * Aquí se convierten a LocalDate / LocalTime (java.time) y a textos en español
+ * Aquí las fechas se convierten a LocalDate (java.time) y a textos en español
  * como los del diseño: "Sáb 22 nov", "Noviembre 2026", "18:00 a 23:00".
  */
 object Fechas {
     private val chile = Locale.forLanguageTag("es-CL")
-    private val formatoHora = DateTimeFormatter.ofPattern("HH:mm")
 
     fun hoy(): LocalDate = LocalDate.now()
     fun mesActual(): YearMonth = YearMonth.now()
@@ -25,8 +22,6 @@ object Fechas {
     // ---------------- texto del backend <-> java.time ----------------
     fun leer(fecha: String): LocalDate = LocalDate.parse(fecha)        // "2026-11-22"
     fun aApi(fecha: LocalDate): String = fecha.toString()              // -> "2026-11-22"
-    fun leerHora(hora: String): LocalTime = LocalTime.parse(hora)      // "18:00"
-    fun horaApi(hora: LocalTime): String = hora.format(formatoHora)    // -> "18:00"
 
     // ---------------- textos para mostrar ----------------
     // "sáb." -> "Sáb"   /   "nov." -> "nov"
